@@ -42,7 +42,7 @@ class DrawerLSTM(nn.Module):
         
         return self.output_layer(out)
 
-def DrawOut(model,embed,steps): # autoregressive inference
+def DrawOut(model,embed,steps,perturb_at = None,perturb=(5.0, 0.0)): # autoregressive inference
     model.eval()
     h0 = torch.zeros(model.num_layers,1,model.hidden_size, device=model.device)
     c0 = torch.zeros(model.num_layers,1,model.hidden_size, device=model.device)
@@ -53,13 +53,13 @@ def DrawOut(model,embed,steps): # autoregressive inference
     inp = data.CreateStartToken(model)
 
     motor_seq = []
-    for _ in range(steps):
+    for step in range(steps):
         out,(h0,c0) = model.lstm(inp,(h0,c0))
         out = model.norm(out)
         out = model.output_layer(out)
         
-        # delta = out[:,-1:,:] + torch.rand_like(out[:,-1,:]) * 0.05
-        delta = out[:,-1:,:]
+        delta = out[:,-1:,:] + torch.rand_like(out[:,-1,:]) * 0.05
+        # delta = out[:,-1:,:]
         
         motor_xy = out[0, -1, 0:2]           # dx, dy
         motor_dt = out[0, -1, 2]              # dt
@@ -67,6 +67,14 @@ def DrawOut(model,embed,steps): # autoregressive inference
         pen_state = utils.GetPenStateFromOut(pen_logits)  # integer 0,1,2
         
         delta = torch.stack([motor_xy[0], motor_xy[1], pen_state.float(), motor_dt]).view(1,1,4)
+        
+        # --- perturbation injection ---
+        if perturb_at is not None and step == perturb_at:
+            delta = delta.clone()
+            delta[0, 0, 0] += perturb[0]   # dx kick
+            delta[0, 0, 1] += perturb[1]   # dy kick
+        # ------------------------------
+
         
         motor_seq.append(delta.squeeze(0))
         inp = delta

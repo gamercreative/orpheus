@@ -46,7 +46,6 @@ class Dataset:
         if shuffle:
             random.shuffle(samples)
             
-
         # create mixed mini-batches
         for i in range(0, len(samples), batch_size):
             batch = samples[i:i + batch_size]
@@ -74,7 +73,7 @@ class LetterDataset:
         self.Y = []
         self.LoadLetterData()
         self.letter_name = utils.ExtractCharFromFileName(self.letter_path)
-        self.letter_count = self.X.size(0)
+        self.letter_count = self.X.size(0) # type: ignore
         print(f"there are {self.letter_count} letters for {self.letter_name}")
         
     def LoadLetterData(self):
