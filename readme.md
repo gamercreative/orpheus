@@ -2,7 +2,7 @@
 
 Orpheus is a neural network project that generates sketches and drawings using **sequence modeling**. Built with **PyTorch**, it leverages **LSTM (Long Short-Term Memory)** layers to learn stroke sequences and reproduce human-like drawing trajectories. The model supports **GPU acceleration** and variable-length sequences.
 
-The biggest time investment for this project was decreasing the models capacity while retaining its ability to output correct strokes while still mainting the ability to identify correct stop tokens ( it outputs the stop token and only a failsafe is implemented for 500 steps) keeping learning to a maximum and just having memorized outputs be enough to a minimum.
+The biggest time investment for this project was decreasing the models capacity while retaining its ability to output correct strokes while still mainting the ability to identify correct stop tokens ( it outputs the stop token and only a failsafe is implemented for 500 steps) keeping learning to a maximum and just having memorized outputs be enough to a minimum.   
 
 The dataset has been recorded, curated and cleaned by me.
 
